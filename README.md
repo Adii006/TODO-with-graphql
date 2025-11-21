@@ -68,6 +68,8 @@ cd backend
 npm run start:dev
 ```
 
+> If port `3000` is already in use, the server will automatically try `3001` and `3002` (unless you set `PORT` explicitly). Check the console log for the final URL.
+
 In a second terminal start the Qwik dev server:
 
 ```bash

@@ -1,6 +1,34 @@
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { INestApplication, Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+
+async function listenWithFallback(
+  app: INestApplication,
+  candidatePorts: number[],
+): Promise<number> {
+  let lastError: NodeJS.ErrnoException | undefined;
+
+  for (const port of candidatePorts) {
+    try {
+      await app.listen(port);
+      return port;
+    } catch (error) {
+      const err = error as NodeJS.ErrnoException;
+      lastError = err;
+
+      if (err.code === 'EADDRINUSE' && candidatePorts.length > 1) {
+        Logger.warn(
+          `Port ${port} is already in use. Attempting next available port...`,
+        );
+        continue;
+      }
+
+      throw err;
+    }
+  }
+
+  throw lastError ?? new Error('Unable to bind to any provided port.');
+}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -21,8 +49,12 @@ async function bootstrap() {
     }),
   );
 
-  const port = Number(process.env.PORT) || 3000;
-  await app.listen(port);
+  const preferredPort = Number(process.env.PORT) || 3000;
+  const candidatePorts = process.env.PORT
+    ? [preferredPort]
+    : [preferredPort, preferredPort + 1, preferredPort + 2];
+
+  const port = await listenWithFallback(app, candidatePorts);
   Logger.log(`🚀 GraphQL server ready at http://localhost:${port}/graphql`);
 }
 bootstrap();
