@@ -7,7 +7,7 @@ This service exposes the todo GraphQL schema, talks to Postgres through Prisma, 
 - Node.js 20+
 - npm 10+
 - A Postgres instance. You can either:
-  - run `docker compose up -d postgres` from the repository root (uses `postgres:postgres@localhost:5432/todo`), or
+- run `docker compose up -d postgres` from the repository root (uses `postgres:postgres@localhost:5432/todo`) **after starting Docker Desktop / the Docker daemon**, or
   - point `DATABASE_URL` to a managed database such as Neon (remember `?sslmode=require`).
 
 ## Environment

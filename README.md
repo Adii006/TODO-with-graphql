@@ -19,7 +19,7 @@ This repository contains a two-app workspace that demonstrates a modern todo exp
 
 ### 1. Start a Local Postgres Instance (optional)
 
-If you do not already have a Postgres server, the repo ships with a ready-to-use Docker setup:
+If you do not already have a Postgres server, the repo ships with a ready-to-use Docker setup. **Ensure Docker Desktop / the Docker daemon is running before executing the command below**, otherwise you will see `Cannot connect to the Docker daemon`.
 
 ```bash
 docker compose up -d postgres
