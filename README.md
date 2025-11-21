@@ -59,6 +59,8 @@ npx prisma migrate deploy        # or `prisma migrate dev --name init`
 npm run prisma:generate
 ```
 
+> Seeing `The table "Todo" does not exist`? It means the migrations haven’t been applied to your database yet—rerun `npx prisma migrate deploy` (or `prisma migrate dev`) against the target Postgres instance.
+
 ### 5. Run the Stack
 
 Start the API (exposes GraphQL at `http://localhost:3000/graphql`):
