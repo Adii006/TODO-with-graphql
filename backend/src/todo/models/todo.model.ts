@@ -16,6 +16,9 @@ export class Todo {
 
   @Field(() => GraphQLISODateTime)
   updatedAt!: Date;
+
+  @Field({ nullable: true })
+  userId?: string;
 }
 
 @ObjectType()

@@ -16,7 +16,11 @@ This service exposes the todo GraphQL schema, talks to Postgres through Prisma, 
 cp .env.example .env
 ```
 
-The sample file targets the local Docker database. Update `DATABASE_URL` when using Neon or any other remote Postgres.
+The sample file targets the local Docker database. Update `DATABASE_URL` when using Neon or any other remote Postgres. Configure the auth bits at the same time:
+
+- `JWT_SECRET` – random string used for signing tokens
+- `JWT_EXPIRES_IN` – defaults to `7d`
+- `BCRYPT_ROUNDS` – defaults to `10`
 
 ## Install & Database
 
@@ -48,6 +52,7 @@ Useful scripts:
 
 - **`Can't reach database server at localhost:5432`** – ensure `docker compose up -d postgres` is running, or update `DATABASE_URL` to a reachable Neon connection string.
 - **SSL errors with Neon** – append `?sslmode=require` (already present in the example snippet).
+- **`Unauthorized` GraphQL errors** – clients must send `Authorization: Bearer <token>` headers obtained via the `register` or `login` mutations.
 
 ## Technologies
 

@@ -34,7 +34,13 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-`backend/.env` defaults to the local Docker credentials. Replace `DATABASE_URL` with your Neon connection string (remember `?sslmode=require`) when deploying.
+`backend/.env` defaults to the local Docker credentials. Replace `DATABASE_URL` with your Neon connection string (remember `?sslmode=require`) when deploying. While you’re there, set the auth knobs:
+
+```
+JWT_SECRET="super-secret-change-me"
+JWT_EXPIRES_IN="7d"
+BCRYPT_ROUNDS="10"
+```
 
 `frontend/.env` can point to any reachable GraphQL endpoint:
 
@@ -59,7 +65,7 @@ npx prisma migrate deploy        # or `prisma migrate dev --name init`
 npm run prisma:generate
 ```
 
-> Seeing `The table "Todo" does not exist`? It means the migrations haven’t been applied to your database yet—rerun `npx prisma migrate deploy` (or `prisma migrate dev`) against the target Postgres instance. The API now auto-creates the `Todo` table when it is missing, but running the migration keeps your schema versioned.
+> Seeing `The table "Todo" does not exist`? It means the migrations haven’t been applied to your database yet—rerun `npx prisma migrate deploy` (or `prisma migrate dev`) against the target Postgres instance. The API now auto-creates the table as a safety net, but running the migration keeps your schema versioned.
 
 ### 5. Run the Stack
 
@@ -79,7 +85,7 @@ cd frontend
 npm start
 ```
 
-Visit `http://localhost:5173` for the UI. All todo mutations go through the Nest GraphQL API which persists data in Neon.
+Visit `http://localhost:5173` for the UI. Create an account or log in to receive a JWT; the frontend stores it in `localStorage` and sends it via `Authorization: Bearer <token>` for every GraphQL request.
 
 ### 6. Useful Scripts
 
@@ -94,6 +100,30 @@ Visit `http://localhost:5173` for the UI. All todo mutations go through the Nest
 ### 7. Sample GraphQL Operations
 
 ```graphql
+mutation Register {
+  register(input: { email: "you@example.com", password: "P@ssword1" }) {
+    accessToken
+    user {
+      id
+      email
+    }
+  }
+}
+
+mutation Login {
+  login(input: { email: "you@example.com", password: "P@ssword1" }) {
+    accessToken
+  }
+}
+
+query Me {
+  me {
+    id
+    email
+  }
+}
+
+# Include the Authorization header (Bearer <token>) for the secured operations below.
 query Dashboard {
   todos {
     id

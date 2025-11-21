@@ -6,6 +6,8 @@ import { ApolloServerPluginLandingPageLocalDefault } from '@apollo/server/plugin
 import { join } from 'path';
 import { PrismaModule } from './prisma/prisma.module';
 import { TodoModule } from './todo/todo.module';
+import { AuthModule } from './auth/auth.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
@@ -17,8 +19,11 @@ import { TodoModule } from './todo/todo.module';
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
       persistedQueries: false,
+      context: ({ req, res }) => ({ req, res }),
     }),
     PrismaModule,
+    UserModule,
+    AuthModule,
     TodoModule,
   ],
 })

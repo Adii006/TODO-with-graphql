@@ -1,46 +1,57 @@
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
 import { CreateTodoInput } from './dto/create-todo.input';
 import { UpdateTodoInput } from './dto/update-todo.input';
 import { Todo, TodoStats } from './models/todo.model';
 import { TodoService } from './todo.service';
+import { GqlAuthGuard } from '../auth/guards/gql-auth.guard';
+import { CurrentUser } from '../auth/current-user.decorator';
+import type { AuthUser } from '../auth/types/auth-user.type';
 
 @Resolver(() => Todo)
 export class TodoResolver {
   constructor(private readonly todoService: TodoService) {}
 
   @Query(() => [Todo], { name: 'todos' })
-  findAll() {
-    return this.todoService.findAll();
+  @UseGuards(GqlAuthGuard)
+  findAll(@CurrentUser() user: AuthUser) {
+    return this.todoService.findAll(user.id);
   }
 
   @Query(() => Todo, { name: 'todo' })
-  findOne(@Args('id', { type: () => ID }) id: string) {
-    return this.todoService.findOne(id);
+  @UseGuards(GqlAuthGuard)
+  findOne(@Args('id', { type: () => ID }) id: string, @CurrentUser() user: AuthUser) {
+    return this.todoService.findOne(id, user.id);
   }
 
   @Query(() => TodoStats, { name: 'todoStats' })
-  stats() {
-    return this.todoService.stats();
+  @UseGuards(GqlAuthGuard)
+  stats(@CurrentUser() user: AuthUser) {
+    return this.todoService.stats(user.id);
   }
 
   @Mutation(() => Todo)
-  createTodo(@Args('input') input: CreateTodoInput) {
-    return this.todoService.create(input);
+  @UseGuards(GqlAuthGuard)
+  createTodo(@Args('input') input: CreateTodoInput, @CurrentUser() user: AuthUser) {
+    return this.todoService.create(input, user.id);
   }
 
   @Mutation(() => Todo)
-  updateTodo(@Args('input') input: UpdateTodoInput) {
-    return this.todoService.update(input);
+  @UseGuards(GqlAuthGuard)
+  updateTodo(@Args('input') input: UpdateTodoInput, @CurrentUser() user: AuthUser) {
+    return this.todoService.update(input, user.id);
   }
 
   @Mutation(() => Todo)
-  toggleTodo(@Args('id', { type: () => ID }) id: string) {
-    return this.todoService.toggle(id);
+  @UseGuards(GqlAuthGuard)
+  toggleTodo(@Args('id', { type: () => ID }) id: string, @CurrentUser() user: AuthUser) {
+    return this.todoService.toggle(id, user.id);
   }
 
   @Mutation(() => Todo)
-  removeTodo(@Args('id', { type: () => ID }) id: string) {
-    return this.todoService.remove(id);
+  @UseGuards(GqlAuthGuard)
+  removeTodo(@Args('id', { type: () => ID }) id: string, @CurrentUser() user: AuthUser) {
+    return this.todoService.remove(id, user.id);
   }
 }
 
