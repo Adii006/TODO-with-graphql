@@ -6,6 +6,7 @@ export class UserService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findById(id: string) {
+    await this.prisma.ensureSchema();
     const user = await this.prisma.user.findUnique({ where: { id } });
     if (!user) {
       throw new NotFoundException(`User ${id} not found`);
@@ -13,15 +14,15 @@ export class UserService {
     return user;
   }
 
-  findByEmail(email: string) {
+  async findByEmail(email: string) {
+    await this.prisma.ensureSchema();
     return this.prisma.user.findUnique({ where: { email } });
   }
 
   async create(email: string, password: string) {
+    await this.prisma.ensureSchema();
     try {
-      return await this.prisma.user.create({
-        data: { email, password },
-      });
+      return await this.prisma.user.create({ data: { email, password } });
     } catch (error) {
       if (
         typeof error === 'object' &&

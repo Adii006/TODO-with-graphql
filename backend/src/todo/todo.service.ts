@@ -9,7 +9,7 @@ export class TodoService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(input: CreateTodoInput, userId: string) {
-    await this.ensureSchema();
+    await this.prisma.ensureSchema();
     return this.prisma.todo.create({
       data: {
         title: input.title.trim(),
@@ -19,7 +19,7 @@ export class TodoService {
   }
 
   async findAll(userId: string) {
-    await this.ensureSchema();
+    await this.prisma.ensureSchema();
     return this.prisma.todo.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
@@ -27,7 +27,7 @@ export class TodoService {
   }
 
   async findOne(id: string, userId: string) {
-    await this.ensureSchema();
+    await this.prisma.ensureSchema();
     const todo = await this.prisma.todo.findFirst({ where: { id, userId } });
 
     if (!todo) {
@@ -38,7 +38,7 @@ export class TodoService {
   }
 
   async update(input: UpdateTodoInput, userId: string) {
-    await this.ensureSchema();
+    await this.prisma.ensureSchema();
     await this.findOne(input.id, userId);
 
     const data: Prisma.TodoUpdateInput = {};
@@ -61,7 +61,7 @@ export class TodoService {
   }
 
   async toggle(id: string, userId: string) {
-    await this.ensureSchema();
+    await this.prisma.ensureSchema();
     const todo = await this.findOne(id, userId);
 
     return this.prisma.todo.update({
@@ -71,13 +71,13 @@ export class TodoService {
   }
 
   async remove(id: string, userId: string) {
-    await this.ensureSchema();
+    await this.prisma.ensureSchema();
     await this.findOne(id, userId);
     return this.prisma.todo.delete({ where: { id } });
   }
 
   async stats(userId: string) {
-    await this.ensureSchema();
+    await this.prisma.ensureSchema();
     const [total, completed] = await Promise.all([
       this.prisma.todo.count({ where: { userId } }),
       this.prisma.todo.count({ where: { userId, completed: true } }),
@@ -88,63 +88,6 @@ export class TodoService {
       completed,
       active: total - completed,
     };
-  }
-
-  private schemaReady = false;
-  private schemaInitPromise?: Promise<void>;
-
-  private async ensureSchema() {
-    if (this.schemaReady) {
-      return;
-    }
-
-    if (!this.schemaInitPromise) {
-      this.schemaInitPromise = (async () => {
-        await this.prisma.$executeRawUnsafe(`
-          CREATE TABLE IF NOT EXISTS "User" (
-            "id" TEXT PRIMARY KEY,
-            "email" TEXT NOT NULL UNIQUE,
-            "password" TEXT NOT NULL,
-            "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
-          );
-        `);
-
-        await this.prisma.$executeRawUnsafe(`
-          CREATE TABLE IF NOT EXISTS "Todo" (
-            "id" TEXT PRIMARY KEY,
-            "title" TEXT NOT NULL,
-            "completed" BOOLEAN NOT NULL DEFAULT FALSE,
-            "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            "userId" TEXT
-          );
-        `);
-
-        await this.prisma.$executeRawUnsafe(`
-          DO $$
-          BEGIN
-            IF NOT EXISTS (
-              SELECT 1 FROM pg_constraint
-              WHERE conname = 'Todo_userId_fkey'
-            ) THEN
-              ALTER TABLE "Todo"
-                ADD CONSTRAINT "Todo_userId_fkey"
-                FOREIGN KEY ("userId")
-                REFERENCES "User"("id")
-                ON DELETE CASCADE ON UPDATE CASCADE;
-            END IF;
-          END;
-          $$;
-        `);
-
-        this.schemaReady = true;
-      })().finally(() => {
-        this.schemaInitPromise = undefined;
-      });
-    }
-
-    await this.schemaInitPromise;
   }
 }
 

@@ -26,6 +26,9 @@ const resolveDatabaseUrl = (url?: string): string => {
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
+  private schemaReady = false;
+  private schemaInitPromise?: Promise<void>;
+
   constructor(private readonly configService: ConfigService) {
     const configuredUrl = configService.get<string>('DATABASE_URL');
     const databaseUrl = resolveDatabaseUrl(configuredUrl);
@@ -43,5 +46,57 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
     await this.$disconnect();
   }
 
+  async ensureSchema(): Promise<void> {
+    if (this.schemaReady) {
+      return;
+    }
+
+    if (!this.schemaInitPromise) {
+      this.schemaInitPromise = (async () => {
+        await this.$executeRawUnsafe(`
+          CREATE TABLE IF NOT EXISTS "User" (
+            "id" TEXT PRIMARY KEY,
+            "email" TEXT NOT NULL UNIQUE,
+            "password" TEXT NOT NULL,
+            "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          );
+        `);
+
+        await this.$executeRawUnsafe(`
+          CREATE TABLE IF NOT EXISTS "Todo" (
+            "id" TEXT PRIMARY KEY,
+            "title" TEXT NOT NULL,
+            "completed" BOOLEAN NOT NULL DEFAULT FALSE,
+            "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "userId" TEXT
+          );
+        `);
+
+        await this.$executeRawUnsafe(`
+          DO $$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_constraint WHERE conname = 'Todo_userId_fkey'
+            ) THEN
+              ALTER TABLE "Todo"
+                ADD CONSTRAINT "Todo_userId_fkey"
+                FOREIGN KEY ("userId")
+                REFERENCES "User"("id")
+                ON DELETE CASCADE ON UPDATE CASCADE;
+            END IF;
+          END;
+          $$;
+        `);
+
+        this.schemaReady = true;
+      })().finally(() => {
+        this.schemaInitPromise = undefined;
+      });
+    }
+
+    await this.schemaInitPromise;
+  }
 }
 
