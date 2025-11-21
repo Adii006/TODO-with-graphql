@@ -75,6 +75,11 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
         `);
 
         await this.$executeRawUnsafe(`
+          ALTER TABLE "Todo"
+          ADD COLUMN IF NOT EXISTS "userId" TEXT;
+        `);
+
+        await this.$executeRawUnsafe(`
           DO $$
           BEGIN
             IF NOT EXISTS (
