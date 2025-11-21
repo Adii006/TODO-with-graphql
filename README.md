@@ -14,21 +14,27 @@ This repository contains a two-app workspace that demonstrates a modern todo exp
 
 - Node.js 20+
 - npm 10+
+- Docker (if you want to run Postgres locally)
 - A Neon database (or any PostgreSQL connection string)
 
-### 1. Configure Environment Variables
+### 1. Start a Local Postgres Instance (optional)
+
+If you do not already have a Postgres server, the repo ships with a ready-to-use Docker setup:
+
+```bash
+docker compose up -d postgres
+```
+
+This exposes a database at `postgresql://postgres:postgres@localhost:5432/todo`. Skip this step if you plan to use a managed provider such as Neon.
+
+### 2. Configure Environment Variables
 
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-`backend/.env` needs a valid `DATABASE_URL`, e.g.
-
-```
-DATABASE_URL="postgresql://<user>:<pw>@<neon-host>/<db>?sslmode=require"
-FRONTEND_URL="http://localhost:5173"
-```
+`backend/.env` defaults to the local Docker credentials. Replace `DATABASE_URL` with your Neon connection string (remember `?sslmode=require`) when deploying.
 
 `frontend/.env` can point to any reachable GraphQL endpoint:
 
@@ -36,14 +42,14 @@ FRONTEND_URL="http://localhost:5173"
 PUBLIC_GRAPHQL_ENDPOINT="http://localhost:3000/graphql"
 ```
 
-### 2. Install Dependencies
+### 3. Install Dependencies
 
 ```bash
 cd backend && npm install
 cd ../frontend && npm install
 ```
 
-### 3. Create the Database Schema
+### 4. Create the Database Schema
 
 Run the Prisma migrations after exporting the Neon credentials:
 
@@ -53,7 +59,7 @@ npx prisma migrate deploy        # or `prisma migrate dev --name init`
 npm run prisma:generate
 ```
 
-### 4. Run the Stack
+### 5. Run the Stack
 
 Start the API (exposes GraphQL at `http://localhost:3000/graphql`):
 
@@ -71,7 +77,7 @@ npm start
 
 Visit `http://localhost:5173` for the UI. All todo mutations go through the Nest GraphQL API which persists data in Neon.
 
-### 5. Useful Scripts
+### 6. Useful Scripts
 
 | Location | Command | Purpose |
 | --- | --- | --- |
@@ -81,7 +87,7 @@ Visit `http://localhost:5173` for the UI. All todo mutations go through the Nest
 | frontend | `npm run lint` | Qwik ESLint checks |
 | frontend | `npm run build` | Generates a production build |
 
-### 6. Sample GraphQL Operations
+### 7. Sample GraphQL Operations
 
 ```graphql
 query Dashboard {

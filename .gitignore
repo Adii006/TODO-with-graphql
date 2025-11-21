@@ -12,3 +12,6 @@ frontend/dist/
 frontend/node_modules/
 frontend/.env
 
+# Local infra
+.docker/postgres-data/
+
