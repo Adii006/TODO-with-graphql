@@ -1,0 +1,13 @@
+import { component$, Slot, useStyles$ } from "@builder.io/qwik";
+import styles from "./styles.css?inline";
+
+export default component$(() => {
+  useStyles$(styles);
+  return (
+    <div class="app-shell">
+      <main class="page">
+        <Slot />
+      </main>
+    </div>
+  );
+});

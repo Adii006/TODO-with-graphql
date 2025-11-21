@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+
+# App specific ignores
+backend/dist/
+backend/node_modules/
+backend/.env
+backend/schema.gql
+
+frontend/dist/
+frontend/node_modules/
+frontend/.env
+
