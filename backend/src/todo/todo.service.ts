@@ -9,6 +9,7 @@ export class TodoService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(input: CreateTodoInput) {
+    await this.ensureSchema();
     return this.prisma.todo.create({
       data: {
         title: input.title.trim(),
@@ -17,12 +18,14 @@ export class TodoService {
   }
 
   async findAll() {
+    await this.ensureSchema();
     return this.prisma.todo.findMany({
       orderBy: { createdAt: 'desc' },
     });
   }
 
   async findOne(id: string) {
+    await this.ensureSchema();
     const todo = await this.prisma.todo.findUnique({ where: { id } });
 
     if (!todo) {
@@ -33,6 +36,7 @@ export class TodoService {
   }
 
   async update(input: UpdateTodoInput) {
+    await this.ensureSchema();
     await this.findOne(input.id);
 
     const data: Prisma.TodoUpdateInput = {};
@@ -55,6 +59,7 @@ export class TodoService {
   }
 
   async toggle(id: string) {
+    await this.ensureSchema();
     const todo = await this.findOne(id);
 
     return this.prisma.todo.update({
@@ -64,11 +69,13 @@ export class TodoService {
   }
 
   async remove(id: string) {
+    await this.ensureSchema();
     await this.findOne(id);
     return this.prisma.todo.delete({ where: { id } });
   }
 
   async stats() {
+    await this.ensureSchema();
     const [total, completed] = await Promise.all([
       this.prisma.todo.count(),
       this.prisma.todo.count({ where: { completed: true } }),
@@ -79,6 +86,36 @@ export class TodoService {
       completed,
       active: total - completed,
     };
+  }
+
+  private schemaReady = false;
+  private schemaInitPromise?: Promise<void>;
+
+  private async ensureSchema() {
+    if (this.schemaReady) {
+      return;
+    }
+
+    if (!this.schemaInitPromise) {
+      this.schemaInitPromise = this.prisma
+        .$executeRawUnsafe(`
+          CREATE TABLE IF NOT EXISTS "Todo" (
+            "id" TEXT PRIMARY KEY,
+            "title" TEXT NOT NULL,
+            "completed" BOOLEAN NOT NULL DEFAULT FALSE,
+            "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+          );
+        `)
+        .then(() => {
+          this.schemaReady = true;
+        })
+        .finally(() => {
+          this.schemaInitPromise = undefined;
+        });
+    }
+
+    await this.schemaInitPromise;
   }
 }
 

@@ -26,7 +26,7 @@ npx prisma migrate deploy   # or `prisma migrate dev --name init`
 npm run prisma:generate
 ```
 
-If you see errors like `The table "Todo" does not exist`, the migrations haven’t been executed against your database yet—rerun `npx prisma migrate deploy`.
+If you see errors like `The table "Todo" does not exist`, the migrations haven’t been executed against your database yet—rerun `npx prisma migrate deploy`. The service will attempt to create the `Todo` table automatically as a fallback, but keeping migrations in sync is recommended.
 
 ## Development
 

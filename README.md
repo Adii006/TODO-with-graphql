@@ -59,7 +59,7 @@ npx prisma migrate deploy        # or `prisma migrate dev --name init`
 npm run prisma:generate
 ```
 
-> Seeing `The table "Todo" does not exist`? It means the migrations haven’t been applied to your database yet—rerun `npx prisma migrate deploy` (or `prisma migrate dev`) against the target Postgres instance.
+> Seeing `The table "Todo" does not exist`? It means the migrations haven’t been applied to your database yet—rerun `npx prisma migrate deploy` (or `prisma migrate dev`) against the target Postgres instance. The API now auto-creates the `Todo` table when it is missing, but running the migration keeps your schema versioned.
 
 ### 5. Run the Stack
 
